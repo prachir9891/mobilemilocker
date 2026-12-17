@@ -1,0 +1,27 @@
+{
+  "name": "mobile-emi-locker-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": "^22.19.0"
+  },
+  "scripts": {
+    "dev": "node --watch server.js",
+    "dev:local": "AUTH_STORE=memory node --watch server.js",
+    "start": "node server.js",
+    "seed:admin": "node --input-type=module -e \"import { connectDB, disconnectDB } from './src/config/db.js'; import { ensureDefaultAdmin } from './src/services/admin/auth.service.js'; await connectDB(); try { await ensureDefaultAdmin(); } finally { await disconnectDB(); }\"",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.1.0",
+    "mongoose": "^8.12.1",
+    "morgan": "^1.10.0",
+    "redis": "^4.7.0"
+  }
+}

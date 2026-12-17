@@ -1,0 +1,7 @@
+node_modules/
+.vite/
+dist/
+.vercel/
+data/
+.env
+.DS_Store

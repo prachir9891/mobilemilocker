@@ -1,0 +1,47 @@
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@layer utilities {
+  .page-panel {
+    @apply mx-auto max-w-5xl px-6 pb-16 pt-28;
+  }
+}
+
+.site-detail-dialog .modal-title {
+  line-height: 1.25;
+}
+
+.copy[data-copy] {
+  font-family: inherit;
+}
+
+.main-header .custom-nav .nav-list .about-us > a.menu-links:is(:hover, [aria-expanded='true']) {
+  color: #0c53d8;
+}
+
+@media (min-width: 992px) {
+  .phonefooter:has(.offcanvas.show) {
+    display: block;
+  }
+
+  .phonefooter > ul {
+    display: none;
+  }
+}
+
+.svg-inline--fa {
+  display: inline-block;
+  font-size: inherit;
+  height: 1em;
+  overflow: visible;
+  vertical-align: -0.125em;
+}
+
+.site-detail-dialog.show {
+  z-index: 1000001;
+}
+
+body:has(.site-detail-dialog.show) .modal-backdrop {
+  z-index: 1000000;
+}

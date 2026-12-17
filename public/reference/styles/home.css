@@ -1,0 +1,7 @@
+/* FIX: stop left-right page sliding (horizontal scroll) */
+  html, body{max-width:100%; width:100%; overflow-x:hidden;}
+  *, *::before, *::after{box-sizing:border-box;}
+  img, svg, video, canvas{max-width:100%; height:auto;}
+
+  /* Extra safety for full-width sections/sliders */
+  #fsHero, #creativeSlider, #why-choose-us, #emi-suite{max-width:100%; overflow:hidden;}

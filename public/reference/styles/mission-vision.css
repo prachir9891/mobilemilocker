@@ -1,0 +1,118 @@
+#whatsapp-float {
+    position: fixed;
+    bottom: 80px;   /* Desktop view */
+    right: 20px;
+    z-index: 9999;
+  }
+
+  /* Mobile view adjustment */
+  @media (max-width: 768px) {
+    #whatsapp-float {
+      bottom: 134px;
+      right: 4px;
+    }
+  }
+
+/* ===== MOBILE EMI LOCKER PREMIUM SIDE MENU (FIXED) ===== */
+
+.premium-mobile-menu{
+  width:100vw!important;
+  max-width:100vw!important;
+  background:linear-gradient(180deg,#f9fbff,#eef3ff);
+  border-right:1px solid rgba(15,45,90,.08);
+  overflow-y:auto;
+}
+
+/* Header */
+.premium-menu-header{
+  padding:16px!important;
+  border-bottom:1px solid rgba(0,0,0,.06);
+}
+.premium-menu-header .btn-close{
+  background:#eef2ff;
+  border-radius:50%;
+  padding:8px;
+}
+
+/* Body */
+.premium-menu-body{
+  padding:16px!important;
+}
+
+/* Profile Card */
+.premium-menu-body .profile-box{
+  background:#ffffff;
+  border-radius:20px;
+  padding:16px;
+  box-shadow:0 20px 45px rgba(15,45,90,.08);
+}
+.premium-menu-body .profile-box img{
+  width:96px;
+  height:96px;
+  border-radius:50%;
+  border:3px solid #e6ecff;
+}
+.premium-menu-body .profile-box h5{
+  margin-top:10px;
+  font-size:20px;
+  font-weight:900;
+  color:#081a3a;
+}
+
+/* Connect Box */
+
+/* MENU LIST FIX (NO CUTTING / NO OVERFLOW) */
+.premium-menu-body .phoneurlbox{
+  margin-top:18px;
+}
+.premium-menu-body .phoneurlbox .nav-item{
+  margin-bottom:10px;
+}
+.premium-menu-body .phoneurlbox .nav-link{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:#ffffff;
+  border-radius:10px;
+  padding:10px 16px;
+  box-shadow:0 14px 36px rgba(15,45,90,.06);
+}
+.premium-menu-body .phoneurlbox .nav-link span{
+  font-weight:800;
+  font-size:15px;
+  color:#081a3a;
+  white-space:normal;
+}
+.premium-menu-body .phoneurlbox img.urlicon{
+  width:22px;
+  opacity:.55;
+}
+.premium-menu-body .phoneurlbox .arrow-icon-set{
+  width:14px;
+  opacity:.6;
+}
+
+/* Section separation */
+.premium-menu-body ul.navbar-nav{
+  margin-bottom:22px;
+}
+
+/* Footer */
+.premium-menu-body .copyrightfooter{
+  margin-top:24px;
+  text-align:center;
+  font-size:12px;
+  font-weight:700;
+  color:#475569;
+}
+
+/* MOBILE FIXES */
+@media (max-width:480px){
+  .premium-mobile-menu{
+    width:100vw!important;
+    max-width:100vw!important;
+  }
+  .premium-menu-body{
+    padding:14px!important;
+  }
+}
