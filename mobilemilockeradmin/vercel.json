@@ -4,11 +4,13 @@
   "installCommand": "npm ci --include=dev",
   "buildCommand": "npm run build -- --outDir dist/admin",
   "outputDirectory": "dist",
-  "routes": [
-    { "src": "^/api/(.*)$", "dest": "https://mobilemilocker-2.onrender.com/api/$1" },
-    { "src": "^/uploads/(.*)$", "dest": "https://mobilemilocker-2.onrender.com/uploads/$1" },
-    { "src": "^/(admin)?$", "headers": { "Location": "/admin/" }, "status": 307 },
-    { "handle": "filesystem" },
-    { "src": "^/admin/.*$", "dest": "/admin/index.html" }
+  "redirects": [
+    { "source": "/", "destination": "/admin/", "permanent": false },
+    { "source": "/admin", "destination": "/admin/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://mobilemilocker-2.onrender.com/api/:path*" },
+    { "source": "/uploads/:path*", "destination": "https://mobilemilocker-2.onrender.com/uploads/:path*" },
+    { "source": "/admin/:path*", "destination": "/admin/index.html" }
   ]
 }
