@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { defaultSiteData } from '../data/defaultSiteData.js'
+import { defaultSiteData } from '../defaultSiteData.js'
 
 const SiteDataContext = createContext(null)
 
