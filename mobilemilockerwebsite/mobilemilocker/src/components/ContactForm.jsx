@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { parseLines, useSiteData } from '../context/SiteDataContext.jsx'
+import { parseLines, siteApiUrl, useSiteData } from '../context/SiteDataContext.jsx'
 
 const defaultRequirements = [
   'All in one Sales CRM',
@@ -69,18 +69,18 @@ export default function ContactForm() {
     pending.current = true
     setStatus({ pending: true, message: '', error: false })
     try {
-      const response = await fetch('/api/inquiries', {
+      const response = await fetch(siteApiUrl('/api/inquiries'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...payload, id: attempt.current.id, page: window.location.pathname }),
         signal: AbortSignal.timeout(15_000),
       })
-      const data = await response.json()
-      if (response.ok) {
+      const data = await response.json().catch(() => ({}))
+      if (response.ok && data?.ok) {
         form.reset()
         attempt.current = null
       }
-      setStatus({ pending: false, message: data.message || data.error || 'The inquiry could not be submitted.', error: !response.ok })
+      setStatus({ pending: false, message: data.message || data.error || 'The inquiry could not be submitted.', error: !response.ok || !data?.ok })
     } catch {
       setStatus({
         pending: false,

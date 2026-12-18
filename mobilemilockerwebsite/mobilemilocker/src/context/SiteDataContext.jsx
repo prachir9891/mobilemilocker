@@ -1,6 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { defaultSiteData } from '../data/defaultSiteData.js'
 
 const SiteDataContext = createContext(null)
+
+export const apiBase = String(import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+
+export function siteApiUrl(path) {
+  if (!apiBase || /^https?:\/\//i.test(path)) return path
+  return apiBase + (path.startsWith('/') ? path : '/' + path)
+}
 
 const normalizeSlug = (value) => {
   const raw = String(value || '').trim().replace(/\/+$/, '')
@@ -31,11 +39,17 @@ export function SiteDataProvider({ routePath = '/', routeTitle = '', children })
     const controller = new AbortController()
     setLoading(true)
     setError('')
-    fetch('/api/site/bootstrap', { signal: controller.signal })
+    fetch(siteApiUrl('/api/site/bootstrap'), { signal: controller.signal })
       .then(async (response) => {
-        const body = await response.json().catch(() => ({}))
-        if (!response.ok) {
-          throw new Error(body.error || 'Could not load website content.')
+        const text = await response.text()
+        let body = null
+        try {
+          body = text ? JSON.parse(text) : null
+        } catch {
+          throw new Error('UNREACHABLE_API')
+        }
+        if (!response.ok || !body || typeof body !== 'object') {
+          throw new Error(body?.error || 'UNREACHABLE_API')
         }
         return body
       })
@@ -45,7 +59,8 @@ export function SiteDataProvider({ routePath = '/', routeTitle = '', children })
       })
       .catch((err) => {
         if (err.name !== 'AbortError') {
-          setError(err.message || 'Could not load website content.')
+          setData(defaultSiteData)
+          setError('')
         }
       })
       .finally(() => {
@@ -56,34 +71,35 @@ export function SiteDataProvider({ routePath = '/', routeTitle = '', children })
 
   useEffect(() => {
     const currentPath = normalizeSlug(routePath || window.location.pathname)
-    if (trackedPath.current === currentPath) return
+    if (trackedPath.current === currentPath || data?.fallback) return
     trackedPath.current = currentPath
-    fetch('/api/site/traffic', {
+    fetch(siteApiUrl('/api/site/traffic'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ path: currentPath, title: routeTitle || document.title }),
     }).catch(() => {})
-  }, [routePath, routeTitle])
+  }, [routePath, routeTitle, data?.fallback])
 
   const value = useMemo(() => {
-    const settings = data?.settings || {}
-    const pages = Array.isArray(data?.pages) ? data.pages : []
-    const sections = Array.isArray(data?.sections) ? data.sections : []
-    const blogs = Array.isArray(data?.blogs) ? data.blogs : []
-    const categories = Array.isArray(data?.categories) ? data.categories : []
-    const tags = Array.isArray(data?.tags) ? data.tags : []
-    const faqs = Array.isArray(data?.faqs) ? data.faqs : []
-    const faqSeo = data?.faqSeo || {}
-    const casestudies = Array.isArray(data?.casestudies) ? data.casestudies : []
-    const pricingPlans = Array.isArray(data?.pricingPlans) ? data.pricingPlans : []
-    const products = Array.isArray(data?.products) ? data.products : []
-    const services = Array.isArray(data?.services) ? data.services : []
-    const clients = Array.isArray(data?.clients) ? data.clients : []
-    const videos = Array.isArray(data?.videos) ? data.videos : []
-    const headerMenu = Array.isArray(data?.headerMenu) ? data.headerMenu : []
-    const footerMenu = Array.isArray(data?.footerMenu) ? data.footerMenu : []
-    const layouts = Array.isArray(data?.layouts) ? data.layouts : []
-    const notifications = Array.isArray(data?.notifications) ? data.notifications : []
+    const source = data || defaultSiteData
+    const settings = source?.settings || {}
+    const pages = Array.isArray(source?.pages) ? source.pages : []
+    const sections = Array.isArray(source?.sections) ? source.sections : []
+    const blogs = Array.isArray(source?.blogs) ? source.blogs : []
+    const categories = Array.isArray(source?.categories) ? source.categories : []
+    const tags = Array.isArray(source?.tags) ? source.tags : []
+    const faqs = Array.isArray(source?.faqs) ? source.faqs : []
+    const faqSeo = source?.faqSeo || {}
+    const casestudies = Array.isArray(source?.casestudies) ? source.casestudies : []
+    const pricingPlans = Array.isArray(source?.pricingPlans) ? source.pricingPlans : []
+    const products = Array.isArray(source?.products) ? source.products : []
+    const services = Array.isArray(source?.services) ? source.services : []
+    const clients = Array.isArray(source?.clients) ? source.clients : []
+    const videos = Array.isArray(source?.videos) ? source.videos : []
+    const headerMenu = Array.isArray(source?.headerMenu) ? source.headerMenu : []
+    const footerMenu = Array.isArray(source?.footerMenu) ? source.footerMenu : []
+    const layouts = Array.isArray(source?.layouts) ? source.layouts : []
+    const notifications = Array.isArray(source?.notifications) ? source.notifications : []
 
     const isLayoutEnabled = (slug) => {
       const match = layouts.find((item) => item.slug === slug)
@@ -109,8 +125,8 @@ export function SiteDataProvider({ routePath = '/', routeTitle = '', children })
       ) || null
 
     const openDetail = (detail) => {
-      if (detail?.blogSlug) {
-        fetch('/api/site/blogs/' + encodeURIComponent(detail.blogSlug) + '/click', {
+      if (detail?.blogSlug && !source?.fallback) {
+        fetch(siteApiUrl('/api/site/blogs/' + encodeURIComponent(detail.blogSlug) + '/click'), {
           method: 'POST',
         }).catch(() => {})
       }
@@ -118,7 +134,7 @@ export function SiteDataProvider({ routePath = '/', routeTitle = '', children })
     }
 
     return {
-      data,
+      data: source,
       loading,
       error,
       reload,
@@ -155,4 +171,3 @@ export function SiteDataProvider({ routePath = '/', routeTitle = '', children })
 export function useSiteData() {
   return useContext(SiteDataContext)
 }
-
