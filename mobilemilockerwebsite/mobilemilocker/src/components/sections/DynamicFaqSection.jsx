@@ -4,10 +4,18 @@ export default function DynamicFaqSection({ placement = 'all', padding = '30px 0
   const { faqs, faqSeo, getSection, loading, error } = useSiteData()
   const section = getSection('faqs-header')
 
-  const filtered = faqs.filter((item) => {
+  const normalizedPlacement = String(placement || 'all').toLowerCase()
+  const exactMatches = faqs.filter((item) => {
     const place = (item.placement || 'all').toLowerCase()
-    return place === 'all' || place === placement.toLowerCase()
+    return place === 'all' || place === normalizedPlacement
   })
+  const filtered =
+    exactMatches.length > 0 || normalizedPlacement === 'all'
+      ? exactMatches
+      : faqs.filter((item) => {
+          const place = (item.placement || 'all').toLowerCase()
+          return !place || place === 'faqs' || place === 'all'
+        })
 
   const half = Math.ceil(filtered.length / 2)
   const left = filtered.slice(0, half)
