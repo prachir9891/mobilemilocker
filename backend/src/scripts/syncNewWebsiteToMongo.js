@@ -12,7 +12,7 @@ import { ensureDefaultAdmin } from '../services/admin/auth.service.js'
 import { personalCollections } from '../services/admin/collection.service.js'
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url))
-const rootDir = resolve(__dirname, '../../..')
+const rootDir = resolve(__dirname, '../../../mobilemilockerwebsite')
 
 const LEGAL_SLUGS = new Set([
   '/disclaimer',

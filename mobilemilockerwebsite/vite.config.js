@@ -7,7 +7,7 @@ export default defineConfig(async ({ command }) => {
   const plugins = [react(), tailwindcss()]
   if (command === 'build') return { plugins }
 
-  const backend = new URL('./Backend/vite-backend.js', import.meta.url)
+  const backend = new URL('../backend/vite-backend.js', import.meta.url)
   let proxy
   if (existsSync(backend)) {
     const backendConfig = await import(backend.href)
