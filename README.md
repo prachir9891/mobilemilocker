@@ -1,10 +1,10 @@
 # Mobile EMI Locker Platform
 
-Repository structured into three independent deployable folders:
+Repository structured into three independent deployable projects:
 
 | Folder | Purpose | Vercel / Host Root Directory |
 | --- | --- | --- |
-| `mobilemilockerwebsite/` | Public Mobile EMI Locker marketing website (React + Vite + Tailwind) | `mobilemilockerwebsite` |
+| `mobilemilockerwebsite/mobilemilocker/` | Public Mobile EMI Locker marketing website (React + Vite + Tailwind) | `mobilemilockerwebsite/mobilemilocker` |
 | `mobilemilockeradmin/` | Super Admin, Distributor, and Retailer portal (React + Vite + Tailwind) | `mobilemilockeradmin` |
 | `backend/` | Express API server & MongoDB (`mobileemilockeradmin` / `mobileemilockerwebsite`) | `backend` |
 
@@ -18,7 +18,7 @@ Repository structured into three independent deployable folders:
    ```
 2. Start the website:
    ```sh
-   cd mobilemilockerwebsite
+   cd mobilemilockerwebsite/mobilemilocker
    npm install
    npm run dev
    ```
