@@ -11,6 +11,7 @@ import apiRoutes, { adminRoutes } from './routes/index.js'
 import { ApiError } from './utils/ApiError.js'
 
 const app = express()
+app.set('trust proxy', 1)
 const allowedOrigins = env.corsOrigin.split(',').map((item) => item.trim()).filter(Boolean)
 
 app.disable('x-powered-by')

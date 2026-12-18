@@ -23,10 +23,11 @@ export function sanitizeUser(user) {
 }
 
 export function cookieOptions(maxAgeMs = env.sessionTtlMs) {
+  const production = env.nodeEnv === 'production'
   return {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.nodeEnv === 'production',
+    sameSite: production ? 'none' : 'lax',
+    secure: production,
     path: '/',
     maxAge: maxAgeMs,
   }
