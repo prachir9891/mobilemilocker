@@ -5,6 +5,8 @@
   "buildCommand": "npm run build -- --outDir dist/admin",
   "outputDirectory": "dist",
   "routes": [
+    { "src": "^/api/(.*)$", "dest": "https://mobilemilocker-2.onrender.com/api/$1" },
+    { "src": "^/uploads/(.*)$", "dest": "https://mobilemilocker-2.onrender.com/uploads/$1" },
     { "src": "^/(admin)?$", "headers": { "Location": "/admin/" }, "status": 307 },
     { "handle": "filesystem" },
     { "src": "^/admin/.*$", "dest": "/admin/index.html" }

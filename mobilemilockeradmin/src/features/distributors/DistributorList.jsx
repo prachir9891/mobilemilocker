@@ -1,5 +1,5 @@
 import { downloadCsv, readCsv } from '../../shared/csv.js'
-import { sendJson } from '../../shared/api.js'
+import { getSession, sendJson } from '../../shared/api.js'
 import * as React from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import * as ReactDOM from 'react-dom'
@@ -575,11 +575,7 @@ function DistributorList({ view, title }) {
         re(_.id)
         f('')
         try {
-          const pe = await (
-            await fetch('/api/v1/admin/auth/session', {
-              credentials: 'same-origin',
-            })
-          ).json()
+          const pe = await getSession()
           await distributorRequest('?id=' + _.id, {
             method: 'POST',
             headers: {

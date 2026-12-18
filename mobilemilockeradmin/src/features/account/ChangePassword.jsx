@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { apiFetch, getSession } from '../../shared/api.js'
 import {
   Icon,
   Button,
@@ -22,10 +23,7 @@ function ChangePassword() {
     B = async () => {
       s(!0)
       try {
-        const P = await fetch('/api/v1/admin/password', {
-            credentials: 'same-origin',
-            cache: 'no-store',
-          }),
+        const P = await apiFetch('/api/v1/admin/password'),
           J = await P.json()
         if (!P.ok) throw Error(J.error || 'Unable to load history.')
         d(J.history || [])
@@ -74,15 +72,9 @@ function ChangePassword() {
                 }
                 v(!0)
                 try {
-                  const X = await (
-                      await fetch('/api/v1/admin/auth/session', {
-                        credentials: 'same-origin',
-                        cache: 'no-store',
-                      })
-                    ).json(),
-                    $ = await fetch('/api/v1/admin/password', {
+                  const X = await getSession(),
+                    $ = await apiFetch('/api/v1/admin/password', {
                       method: 'POST',
-                      credentials: 'same-origin',
                       headers: {
                         'Content-Type': 'application/json',
                         'X-CSRF-Token': X.csrf,
@@ -261,15 +253,9 @@ function ChangePassword() {
                 )
                 ;(v(!0), E(''))
                 try {
-                  const X = await (
-                      await fetch('/api/v1/admin/auth/session', {
-                        credentials: 'same-origin',
-                        cache: 'no-store',
-                      })
-                    ).json(),
-                    $ = await fetch('/api/v1/admin/password', {
+                  const X = await getSession(),
+                    $ = await apiFetch('/api/v1/admin/password', {
                       method: 'POST',
-                      credentials: 'same-origin',
                       headers: {
                         'Content-Type': 'application/json',
                         'X-CSRF-Token': X.csrf,

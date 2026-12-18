@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { apiFetch } from '../../shared/api.js'
 import { Icon, Button, PageHeading, Panel } from '../../shared/components.jsx'
 
 function LoginHistory() {
@@ -10,10 +11,7 @@ function LoginHistory() {
     m = async () => {
       ;(M(!0), v(''))
       try {
-        const w = await fetch('/api/v1/admin/login-history?page=' + h, {
-            credentials: 'same-origin',
-            cache: 'no-store',
-          }),
+        const w = await apiFetch('/api/v1/admin/login-history?page=' + h),
           z = await w.json()
         if (!w.ok) throw Error(z.error || 'Unable to load login history.')
         ;(d(z.history || []), f(z.total || 0))

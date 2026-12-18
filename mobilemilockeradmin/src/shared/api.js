@@ -5,12 +5,16 @@ export function apiUrl(path) {
   return apiBase + (path.startsWith('/') ? path : '/' + path)
 }
 
-export async function requestJson(path, options = {}) {
-  const response = await fetch(apiUrl(path), {
+export function apiFetch(path, options = {}) {
+  return fetch(apiUrl(path), {
     credentials: apiBase ? 'include' : 'same-origin',
     cache: 'no-store',
     ...options,
   })
+}
+
+export async function requestJson(path, options = {}) {
+  const response = await apiFetch(path, options)
   const text = await response.text()
   let data = null
   try {

@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
+import { getSession } from '../../shared/api.js'
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -274,12 +275,7 @@ function CreateDistributor() {
                   Xe.readAsDataURL(_))
               }),
             }
-          const re = await (
-            await fetch('/api/v1/admin/auth/session', {
-              credentials: 'same-origin',
-              cache: 'no-store',
-            })
-          ).json()
+          const re = await getSession()
           P('Creating Super Distributor…')
           const Q = await distributorRequest(
             h ? '?id=' + encodeURIComponent(h) : '',

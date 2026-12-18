@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { apiFetch, getSession } from '../../shared/api.js'
 
 function useSessionHeartbeat() {
   React.useEffect(() => {
@@ -11,16 +12,10 @@ function useSessionHeartbeat() {
         if (!d) {
           d = !0
           try {
-            const x = await (
-              await fetch('/api/v1/admin/auth/session', {
-                credentials: 'same-origin',
-                cache: 'no-store',
-              })
-            ).json()
+            const x = await getSession()
             x.authenticated &&
-              (await fetch('/api/v1/admin/login-history', {
+              (await apiFetch('/api/v1/admin/login-history', {
                 method: 'POST',
-                credentials: 'same-origin',
                 headers: {
                   'Content-Type': 'application/json',
                   'X-CSRF-Token': x.csrf,
@@ -44,7 +39,8 @@ function useSessionHeartbeat() {
     ;(document.addEventListener('visibilitychange', s), s())
     const k = setInterval(s, 3e4)
     return () => {
-      ;(clearInterval(k), document.removeEventListener('visibilitychange', s))
+      clearInterval(k)
+      document.removeEventListener('visibilitychange', s)
       for (const f of ['pointerdown', 'keydown', 'scroll'])
         window.removeEventListener(f, h)
     }

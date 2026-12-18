@@ -1,3 +1,5 @@
+import { apiFetch, apiUrl } from '../../shared/api.js'
+
 const distributorDocuments = [
     ['aadhaarFront', 'Aadhaar card — front'],
     ['aadhaarBack', 'Aadhaar card — back'],
@@ -30,11 +32,7 @@ const distributorDocuments = [
   }
 
 async function distributorRequest(r = '', d = {}) {
-  const h = await fetch('/api/v1/admin/super-distributors' + r, {
-    credentials: 'same-origin',
-    cache: 'no-store',
-    ...d,
-  })
+  const h = await apiFetch('/api/v1/admin/super-distributors' + r, d)
   let s
   try {
     s = await h.json()
@@ -48,10 +46,12 @@ async function distributorRequest(r = '', d = {}) {
 }
 
 const profilePhotoUrl = (r, d) =>
-    '/api/v1/admin/super-distributors?id=' +
-    encodeURIComponent(r) +
-    '&document=profilePhoto&v=' +
-    encodeURIComponent(d || ''),
+    apiUrl(
+      '/api/v1/admin/super-distributors?id=' +
+        encodeURIComponent(r) +
+        '&document=profilePhoto&v=' +
+        encodeURIComponent(d || ''),
+    ),
   MR = (r) =>
     r
       .trim()
