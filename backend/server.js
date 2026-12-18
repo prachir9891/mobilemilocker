@@ -18,8 +18,12 @@ async function start() {
   const production = env.nodeEnv === 'production'
   if (production) {
     if (env.useMemoryStore) throw new Error('AUTH_STORE=memory is available during development only.')
-    if (!process.env.MONGODB_URI?.trim()) throw new Error('Set MONGODB_URI for production.')
-    if (!process.env.JWT_SECRET?.trim()) throw new Error('Set JWT_SECRET for production.')
+    if (!env.mongoUri || (!process.env.MONGODB_URI?.trim() && env.mongoUri.includes('127.0.0.1'))) {
+      throw new Error('Set MONGODB_URI in host Environment Variables (local .env is gitignored).')
+    }
+    if (!process.env.JWT_SECRET?.trim()) {
+      throw new Error('Set JWT_SECRET in host Environment Variables (local .env is gitignored).')
+    }
   }
 
   let ready = false

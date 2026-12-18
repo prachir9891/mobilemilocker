@@ -1,10 +1,14 @@
 import dotenv from 'dotenv'
+import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const backendDir = fileURLToPath(new URL('../../', import.meta.url))
 
 dotenv.config({ path: resolve(backendDir, '.env') })
+if (existsSync('/etc/secrets/.env')) {
+  dotenv.config({ path: '/etc/secrets/.env', override: false })
+}
 
 const onRender = process.env.RENDER === 'true'
 const port = onRender
