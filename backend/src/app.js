@@ -13,12 +13,17 @@ import { ApiError } from './utils/ApiError.js'
 const app = express()
 app.set('trust proxy', 1)
 const allowedOrigins = env.corsOrigin.split(',').map((item) => item.trim()).filter(Boolean)
+const isAllowedProductionVercelOrigin = (origin) =>
+  env.nodeEnv === 'production' &&
+  /^https:\/\/(?:mobilemi(?:lock(?:er)?)?(?:-[a-z0-9-]+)*|[a-z0-9-]+-prachi-5409)\.vercel\.app$/i.test(origin)
 
 app.disable('x-powered-by')
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }))
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true)
+    if (!origin || allowedOrigins.includes(origin) || isAllowedProductionVercelOrigin(origin)) {
+      return callback(null, true)
+    }
     if (env.nodeEnv !== 'production' && /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin)) {
       return callback(null, true)
     }

@@ -22,7 +22,7 @@ const renderAdminOrigin = onRender && process.env.RENDER_EXTERNAL_HOSTNAME
   : ''
 const productionProjectOrigins =
   nodeEnv === 'production'
-    ? 'https://mobilemilocker-pl2b.vercel.app,https://mobilemi.vercel.app'
+    ? 'https://mobilemilock.vercel.app,https://mobilemilocker.vercel.app,https://mobilemilocker-pl2b.vercel.app,https://mobilemi.vercel.app'
     : ''
 
 export const env = {
