@@ -1,11 +1,18 @@
 import { once } from 'node:events'
 import { createServer } from 'node:http'
 import app from './src/app.js'
-import { connectDB, disconnectDB } from './src/config/db.js'
+import { connectDB, disconnectDB, isDbConnected } from './src/config/db.js'
 import { env } from './src/config/env.js'
 import { connectRedis, disconnectRedis } from './src/config/redis.js'
 import { ensureDefaultAdmin } from './src/services/admin/auth.service.js'
 import { ensureMongoCmsSeed } from './src/services/admin/collection.service.js'
+
+async function initDatabaseAndSeed() {
+  await connectDB()
+  await ensureDefaultAdmin()
+  if (process.env.SEED_DEFAULT_CMS !== 'false') await ensureMongoCmsSeed()
+  await connectRedis()
+}
 
 async function start() {
   const production = env.nodeEnv === 'production'
@@ -16,6 +23,7 @@ async function start() {
   }
 
   let ready = false
+  let reconnectTimer = null
   const server = createServer((req, res) => {
     if (ready) return app(req, res)
 
@@ -24,6 +32,7 @@ async function start() {
   })
 
   async function shutdown() {
+    if (reconnectTimer) clearInterval(reconnectTimer)
     await new Promise((resolve) => server.close(resolve))
     await disconnectRedis()
     await disconnectDB()
@@ -33,16 +42,32 @@ async function start() {
   await once(server.listen(env.port, env.host), 'listening')
   try {
     if (!env.useMemoryStore) {
-      await connectDB()
-      await ensureDefaultAdmin()
-      if (process.env.SEED_DEFAULT_CMS !== 'false') await ensureMongoCmsSeed()
-      await connectRedis()
+      await initDatabaseAndSeed()
     }
     ready = true
     console.log(`[Backend] Listening at http://${env.host}:${server.address().port}`)
   } catch (err) {
-    await shutdown()
-    throw err
+    if (production) {
+      await shutdown()
+      throw err
+    }
+    ready = true
+    console.error('[Backend] Database connection pending:', err.message)
+    console.log(`[Backend] Listening at http://${env.host}:${server.address().port} (waiting for MongoDB reconnect)`)
+    reconnectTimer = setInterval(async () => {
+      if (isDbConnected()) {
+        clearInterval(reconnectTimer)
+        reconnectTimer = null
+        return
+      }
+      try {
+        await initDatabaseAndSeed()
+        clearInterval(reconnectTimer)
+        reconnectTimer = null
+      } catch (retryErr) {
+        console.error('[Backend] MongoDB reconnect retry failed:', retryErr.message)
+      }
+    }, 10_000)
   }
 
   process.once('SIGINT', shutdown)

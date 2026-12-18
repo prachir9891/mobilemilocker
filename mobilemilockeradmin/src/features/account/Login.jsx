@@ -7,7 +7,7 @@ const title = 'Super Admin - Login'
 const devDefaultEmail = import.meta.env.DEV ? 'admin@mobileemilocker.com' : ''
 const devDefaultPassword = import.meta.env.DEV ? 'Admin@123456' : ''
 
-export function Login({ canSetUp, onLogin, unavailable = false, onRetry }) {
+export function Login({ canSetUp, onLogin, unavailable = false, errorDetail = '', onRetry }) {
   async function signIn(values) {
     const result = await sendJson('/api/v1/admin/auth/login', values)
     onLogin(result.user, result.permissions)
@@ -18,6 +18,7 @@ export function Login({ canSetUp, onLogin, unavailable = false, onRetry }) {
       {unavailable && (
         <div className="notice" role="alert">
           <p>Sign-in is temporarily unavailable. Please check the connection and try again.</p>
+          {errorDetail && <p style={{ fontSize: '12px', opacity: 0.85, marginTop: '4px' }}>{errorDetail}</p>}
           <button type="button" className="btn" onClick={onRetry}>Try again</button>
         </div>
       )}

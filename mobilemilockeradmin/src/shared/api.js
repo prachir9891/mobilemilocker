@@ -1,12 +1,30 @@
+const apiBase = String(import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+
+export function apiUrl(path) {
+  if (!apiBase || /^https?:\/\//i.test(path)) return path
+  return apiBase + (path.startsWith('/') ? path : '/' + path)
+}
+
 export async function requestJson(path, options = {}) {
-  const response = await fetch(path, {
-    credentials: 'same-origin',
+  const response = await fetch(apiUrl(path), {
+    credentials: apiBase ? 'include' : 'same-origin',
     cache: 'no-store',
     ...options,
   })
-  const data = await response.json()
-  if (!response.ok)
-    throw new Error(data.error || 'The request could not be completed.')
+  const text = await response.text()
+  let data = null
+  try {
+    data = text ? JSON.parse(text) : {}
+  } catch {
+    throw new Error(
+      response.ok
+        ? 'Backend API returned non-JSON content. Check your Vercel API proxy or backend server.'
+        : 'Backend API is unavailable (HTTP ' + response.status + ').',
+    )
+  }
+  if (!response.ok) {
+    throw new Error(data?.error || data?.message || 'The request could not be completed.')
+  }
   return data
 }
 

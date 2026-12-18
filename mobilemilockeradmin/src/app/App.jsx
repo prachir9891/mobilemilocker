@@ -9,7 +9,7 @@ import { WorkspaceLayout } from './WorkspaceLayout.jsx'
 function WorkspaceApp() {
   const location = useLocation()
   const [session, setSession] = React.useState(null)
-  const [failed, setFailed] = React.useState(false)
+  const [failed, setFailed] = React.useState('')
   const [sessionAttempt, setSessionAttempt] = React.useState(0)
   const [message, setMessage] = React.useState('')
   const [customerSettings, setCustomerSettings] = React.useState({})
@@ -17,11 +17,13 @@ function WorkspaceApp() {
 
   React.useEffect(() => {
     const controller = new AbortController()
-    setFailed(false)
+    setFailed('')
     getSession({ signal: controller.signal })
       .then(setSession)
       .catch((error) => {
-        if (error.name !== 'AbortError') setFailed(true)
+        if (error.name !== 'AbortError') {
+          setFailed(error.message || 'Unable to connect to backend API.')
+        }
       })
     return () => controller.abort()
   }, [sessionAttempt])
@@ -127,6 +129,7 @@ function WorkspaceApp() {
       {!session && failed ? (
         <Login
           unavailable
+          errorDetail={failed}
           onRetry={() => setSessionAttempt((attempt) => attempt + 1)}
         />
       ) : !session ? (
